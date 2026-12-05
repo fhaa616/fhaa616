@@ -482,13 +482,18 @@ def truncate(text, limit):
     return text if len(text) <= limit else text[: limit - 3] + "..."
 
 
-def fetch_commits(limit=MAX_COMMITS):
-    """Commit terbaru dari PushEvent publik, urut dari yang paling baru."""
+def github_headers():
+    """Header GitHub API; pakai GITHUB_TOKEN kalau ada (limit lebih besar)."""
     headers = {"Accept": "application/vnd.github+json"}
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    events = fetch_json(EVENTS_URL, headers)
+    return headers
+
+
+def fetch_commits(limit=MAX_COMMITS):
+    """Commit terbaru dari PushEvent publik, urut dari yang paling baru."""
+    events = fetch_json(EVENTS_URL, github_headers())
     commits = []
     for event in events if isinstance(events, list) else []:
         if event.get("type") != "PushEvent":
@@ -504,6 +509,38 @@ def fetch_commits(limit=MAX_COMMITS):
         if len(commits) >= limit:
             break
     return commits[:limit]
+
+
+SEARCH_COMMITS_URL = (
+    "https://api.github.com/search/commits"
+    "?q=author:{user}&sort=author-date&order=desc&per_page=100&page={page}"
+)
+LOG_PAGES = 3  # 3 halaman x 100 = maksimal 300 commit terbaru
+
+
+def fetch_all_commits():
+    """Riwayat commit publik lewat Search API (jauh lebih panjang dari Events API)."""
+    headers = github_headers()
+    items, total = [], None
+    for page in range(1, LOG_PAGES + 1):
+        data = fetch_json(SEARCH_COMMITS_URL.format(user=USERNAME, page=page), headers)
+        if not isinstance(data, dict) or "items" not in data:
+            break
+        total = data.get("total_count", total)
+        for item in data["items"]:
+            commit = item.get("commit") or {}
+            items.append(
+                {
+                    "sha": item.get("sha", "")[:7],
+                    "message": first_line(commit.get("message")),
+                    "date": (commit.get("author") or {}).get("date"),
+                }
+            )
+        if len(data["items"]) < 100:
+            break
+    if not items:  # cadangan: Events API (sekitar 90 hari terakhir)
+        items = [{"sha": s, "message": m, "date": None} for s, m in fetch_commits(30)]
+    return {"total": total if total is not None else len(items), "items": items}
 
 
 def draw_monitor(ctx):
@@ -797,6 +834,8 @@ def build_svg(ctx):
 def main():
     ctx = {"now": datetime.now(WITA)}
     ctx["weather"] = fetch_weather()
+    ctx["commits"] = fetch_commits()
+    ctx["log"] = fetch_all_commits()
     svg = build_svg(ctx)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(svg, encoding="utf-8")
