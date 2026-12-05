@@ -2,8 +2,12 @@ name: Update Pixel Studio
 
 on:
   schedule:
-    - cron: '0 * * * *'   # tiap jam (UTC)
+    - cron: "0 * * * *" # tiap jam (UTC)
   workflow_dispatch:
+  push:
+    paths:
+      - "scripts/**"
+      - ".github/workflows/update-studio.yml"
 
 permissions:
   contents: write
@@ -22,21 +26,23 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
 
-      - name: Generate header.svg
+      - name: Generate Studio Header & Cards
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/generate_studio.py
+        run: |
+          python scripts/generate_studio.py
+          python scripts/generate_cards.py
 
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/header.svg
+          git add assets/
           if git diff --cached --quiet; then
-            echo "header.svg tidak berubah, skip commit."
+            echo "File SVG tidak berubah, skip commit."
           else
-            git commit -m "chore(studio): refresh pixel studio header"
+            git commit -m "chore(studio): refresh pixel studio and profile cards"
             git push
           fi
