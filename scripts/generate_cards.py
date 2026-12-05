@@ -36,32 +36,30 @@ LANG_COLORS = {
 TECH_ROWS = [
     (
         "FRONTEND",
-        [
+        [ 
             ("React", SKY_BLUE),
             ("Svelte", HOSHINO_PINK),
             ("Tailwind CSS", ICE_BLUE),
-            ("TypeScript", SOFT_BLUE),
-            ("Vite", SKY_BLUE),
+            ("Vite", SOFT_BLUE),
         ],
     ),
     (
-        "BACKEND & DB",
+        "WEB & CORE",
         [
-            ("Node.js", SKY_BLUE),
-            ("Express", ICE_BLUE),
-            ("PostgreSQL", SOFT_BLUE),
-            ("Prisma", HOSHINO_PINK),
-            ("Supabase", SKY_BLUE),
+            ("PHP", HOSHINO_PINK),
+            ("JavaScript", SKY_BLUE),
+            ("Python", ICE_BLUE),
+            ("HTML5", SOFT_BLUE),
+            ("CSS3", SKY_BLUE),
         ],
     ),
     (
-        "WORKFLOW",
+        "TOOLS & DEPLOY",
         [
+            ("VS Code", SKY_BLUE),
             ("Git", HOSHINO_PINK),
-            ("GitHub Actions", SKY_BLUE),
-            ("Vercel", ICE_BLUE),
-            ("VS Code", SOFT_BLUE),
-            ("Linux", SKY_BLUE),
+            ("GitHub", ICE_BLUE),
+            ("Vercel", SOFT_BLUE),
         ],
     ),
 ]
