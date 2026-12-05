@@ -1,12 +1,11 @@
-
 """Pixel Studio generator untuk profil GitHub fhaa616.
 
 Menulis assets/header.svg (840x360) hanya dengan library standar Python.
 """
 import json
 import math
-import urllib.request
 import os
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -18,8 +17,14 @@ WIDTH, HEIGHT = 840, 360
 OUTPUT = Path(__file__).resolve().parent.parent / "assets" / "header.svg"
 USER_AGENT = "fhaa616-pixel-studio"
 
-CYAN = "#00E5FF"
-PURPLE = "#B100E8"
+# Palet Cozy Studio & Emerald Terminal (tanpa ungu/cyan neon)
+EMERALD = "#3FB950"
+AMBER = "#E3B341"
+BRASS = "#D4A373"
+IVORY = "#F0F6FC"
+CORAL = "#F78166"
+
+MONO_FONT = "'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 
 DEFS = []  # potongan <defs> yang dikumpulkan oleh tiap layer
 
@@ -34,126 +39,163 @@ def add_def(markup):
 
 
 def draw_background():
-    """Dinding wallpaper, lis, lantai kayu, dan karpet."""
+    """Dinding slate hangat, panel kayu, lantai walnut, dan karpet tenun."""
     add_def(
-        '<pattern id="wallpaper" width="24" height="24" patternUnits="userSpaceOnUse">'
-        + rect(0, 0, 24, 24, "#141a2e")
-        + rect(0, 0, 24, 2, "#192038")
-        + rect(10, 10, 4, 4, "#1c2340")
+        '<pattern id="wallpaper" width="32" height="24" patternUnits="userSpaceOnUse">'
+        + rect(0, 0, 32, 24, "#131722")
+        + rect(0, 0, 2, 24, "#181d2b")
+        + rect(16, 0, 1, 24, "#161b28")
         + "</pattern>"
     )
     add_def(
         '<pattern id="planks" width="84" height="24" patternUnits="userSpaceOnUse">'
-        + rect(0, 0, 84, 24, "#2b2036")
-        + rect(0, 0, 84, 2, "#1b1424")
-        + rect(0, 12, 84, 2, "#1b1424")
-        + rect(0, 0, 2, 12, "#1b1424")
-        + rect(42, 12, 2, 12, "#1b1424")
-        + rect(10, 5, 18, 2, "#34283f")
-        + rect(52, 17, 18, 2, "#34283f")
+        + rect(0, 0, 84, 24, "#362419")
+        + rect(0, 0, 84, 2, "#22160f")
+        + rect(0, 12, 84, 2, "#22160f")
+        + rect(0, 0, 2, 12, "#22160f")
+        + rect(42, 12, 2, 12, "#22160f")
+        + rect(10, 5, 18, 2, "#452f21")
+        + rect(52, 17, 18, 2, "#452f21")
         + "</pattern>"
     )
     return "\n".join(
         [
             rect(0, 0, WIDTH, 264, "url(#wallpaper)"),
-            rect(0, 264, WIDTH, 12, "#2a2f4a"),
-            rect(0, 264, WIDTH, 3, "#3a4166"),
+            rect(0, 262, WIDTH, 14, "#4a3222"),  # lis dinding kayu
+            rect(0, 262, WIDTH, 3, "#694832"),
             rect(0, 276, WIDTH, 84, "url(#planks)"),
-            rect(246, 312, 348, 36, "#1d0f3a"),
-            rect(246, 312, 348, 3, PURPLE),
-            rect(246, 345, 348, 3, PURPLE),
-            rect(246, 312, 3, 36, PURPLE),
-            rect(591, 312, 3, 36, PURPLE),
-            rect(258, 322, 324, 2, CYAN, ' opacity=".6"'),
+            # Karpet tenun hangat (terracotta & sand)
+            rect(236, 312, 368, 36, "#6e2c23"),
+            rect(236, 312, 368, 3, BRASS),
+            rect(236, 345, 368, 3, BRASS),
+            rect(236, 312, 3, 36, BRASS),
+            rect(601, 312, 3, 36, BRASS),
+            rect(248, 320, 344, 2, "#e9edc9", ' opacity=".55"'),
+            rect(248, 338, 344, 2, "#e9edc9", ' opacity=".55"'),
         ]
     )
 
 
 def draw_desk():
-    """Meja kerja kayu; sisi kanan dikosongkan untuk laptop mini + kucing."""
+    """Meja kerja kayu walnut; sisi kanan dikosongkan untuk laptop mini + kucing."""
     return "\n".join(
         [
-            rect(204, 326, 432, 10, "#000000", ' opacity=".28"'),  # bayangan lantai
+            rect(204, 326, 432, 10, "#000000", ' opacity=".32"'),  # bayangan lantai
             rect(210, 246, 12, 84, "#4e3425"),  # kaki kiri
             rect(618, 246, 12, 84, "#4e3425"),  # kaki kanan
             rect(498, 246, 114, 66, "#5a3d2b"),  # unit laci
             rect(504, 252, 102, 24, "#6b4a35"),
             rect(504, 282, 102, 24, "#6b4a35"),
-            rect(540, 261, 24, 6, "#d9a441"),  # gagang
-            rect(540, 291, 24, 6, "#d9a441"),
+            rect(540, 261, 24, 6, BRASS),  # gagang laci
+            rect(540, 291, 24, 6, BRASS),
             rect(204, 234, 432, 12, "#4e3425"),  # apron
             rect(198, 222, 444, 12, "#6b4a35"),  # permukaan meja
-            rect(198, 222, 444, 3, "#8a6247"),
+            rect(198, 222, 444, 3, "#8f6549"),
             rect(198, 231, 444, 3, "#3d2a1e"),
         ]
     )
 
 
-FONT = {
-    "A": (".#.", "#.#", "###", "#.#", "#.#"),
-    "E": ("###", "#..", "##.", "#..", "###"),
-    "F": ("###", "#..", "##.", "#..", "#.."),
-    "G": (".##", "#..", "#.#", "#.#", ".##"),
-    "H": ("#.#", "#.#", "###", "#.#", "#.#"),
-    "I": ("###", ".#.", ".#.", ".#.", "###"),
-    "L": ("#..", "#..", "#..", "#..", "###"),
-    "M": ("#.#", "###", "###", "#.#", "#.#"),
-    "N": ("##.", "#.#", "#.#", "#.#", "#.#"),
-    "R": ("##.", "#.#", "##.", "#.#", "#.#"),
-    "U": ("#.#", "#.#", "#.#", "#.#", "###"),
-    "W": ("#.#", "#.#", "###", "###", "#.#"),
-    "Z": ("###", "..#", ".#.", "#..", "###"),
+# Pixel font 5x7 yang proporsional dan tajam untuk papan nama
+FONT_5X7 = {
+    "A": (".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
+    "B": ("####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."),
+    "C": (".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."),
+    "D": ("####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."),
+    "E": ("#####", "#....", "#....", "####.", "#....", "#....", "#####"),
+    "F": ("#####", "#....", "#....", "####.", "#....", "#....", "#...."),
+    "G": (".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".###."),
+    "H": ("#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"),
+    "I": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"),
+    "J": ("..###", "...#.", "...#.", "...#.", "#..#.", "#..#.", ".##.."),
+    "K": ("#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"),
+    "L": ("#....", "#....", "#....", "#....", "#....", "#....", "#####"),
+    "M": ("#...#", "##.##", "#.#.#", "#...#", "#...#", "#...#", "#...#"),
+    "N": ("#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"),
+    "O": (".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."),
+    "P": ("####.", "#...#", "#...#", "####.", "#....", "#....", "#...."),
+    "Q": (".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"),
+    "R": ("####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"),
+    "S": (".####", "#....", "#....", ".###.", "....#", "....#", "####."),
+    "T": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."),
+    "U": ("#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."),
+    "V": ("#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."),
+    "W": ("#...#", "#...#", "#...#", "#...#", "#.#.#", "##.##", "#...#"),
+    "X": ("#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"),
+    "Y": ("#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."),
+    "Z": ("#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"),
 }
 
 
+def pixel_text_width(text, size):
+    """Hitung total lebar pixel teks 5x7 agar bisa diposisikan tepat di tengah."""
+    total_cols = 0
+    for index, word in enumerate(text.split(" ")):
+        if index > 0:
+            total_cols += 3  # spasi antar kata
+        total_cols += len(word) * 6 - 1  # 5 kolom huruf + 1 kolom jarak
+    return total_cols * size
+
+
 def pixel_text_paths(text, x, y, size, palette):
-    """Ubah teks jadi path pixel; tiap kata dapat warna bergantian."""
+    """Ubah teks jadi path pixel 5x7; tiap kata dapat warna bergantian."""
     paths = {}
     cursor = x
     for index, word in enumerate(text.split(" ")):
         color = palette[index % len(palette)]
         data = paths.setdefault(color, [])
         for char in word:
-            for row, line in enumerate(FONT[char]):
+            glyph = FONT_5X7.get(char)
+            if not glyph:
+                cursor += 4 * size
+                continue
+            for row, line in enumerate(glyph):
                 col = 0
-                while col < 3:
+                while col < 5:
                     if line[col] != "#":
                         col += 1
                         continue
                     start = col
-                    while col < 3 and line[col] == "#":
+                    while col < 5 and line[col] == "#":
                         col += 1
                     width = (col - start) * size
                     data.append(
                         f"M{cursor + start * size} {y + row * size}h{width}v{size}h-{width}z"
                     )
-            cursor += 4 * size  # 3 kolom huruf + 1 kolom jarak
-        cursor += 2 * size  # jarak antar kata
+            cursor += 6 * size  # 5 kolom huruf + 1 kolom jarak
+        cursor += 3 * size  # jarak antar kata
     return {color: "".join(data) for color, data in paths.items()}
 
 
 def draw_sign():
-    """Papan nama neon cyan + ungu di dinding atas."""
+    """Papan nama kayu & kuningan bergaya studio di dinding atas."""
     add_def(
-        '<filter id="neon" x="-10%" y="-60%" width="120%" height="220%">'
-        '<feGaussianBlur stdDeviation="3"/></filter>'
+        '<filter id="warmglow" x="-10%" y="-60%" width="120%" height="220%">'
+        '<feGaussianBlur stdDeviation="2.2"/></filter>'
     )
-    paths = pixel_text_paths(FULL_NAME, 242, 26, 4, [CYAN, PURPLE])
+    text_w = pixel_text_width(FULL_NAME, 3)
+    text_x = (WIDTH - text_w) // 2
+    box_w = text_w + 48
+    box_x = (WIDTH - box_w) // 2
+
+    paths = pixel_text_paths(FULL_NAME, text_x, 26, 3, [IVORY, AMBER])
     crisp = "".join(f'<path d="{d}" fill="{c}"/>' for c, d in paths.items())
     return "\n".join(
         [
-            rect(260, 0, 4, 12, "#3a4166"),  # rantai gantung
-            rect(576, 0, 4, 12, "#3a4166"),
-            rect(224, 12, 392, 48, "#0a0e1a"),  # papan gelap
-            rect(224, 12, 392, 3, CYAN),
-            rect(224, 57, 392, 3, PURPLE),
-            rect(224, 12, 3, 48, CYAN),
-            rect(613, 12, 3, 48, PURPLE),
+            rect(box_x + 36, 0, 4, 12, "#4a3222"),  # gantungan kayu/besi
+            rect(box_x + box_w - 40, 0, 4, 12, "#4a3222"),
+            rect(box_x, 12, box_w, 48, "#0d1117"),  # latar papan gelap
+            rect(box_x, 12, box_w, 3, BRASS),  # bingkai kuningan
+            rect(box_x, 57, box_w, 3, BRASS),
+            rect(box_x, 12, 3, 48, BRASS),
+            rect(box_x + box_w - 3, 12, 3, 48, BRASS),
+            rect(box_x + 6, 17, box_w - 12, 1, "#30363d"),
+            rect(box_x + 6, 54, box_w - 12, 1, "#30363d"),
             "<g>",
-            f'<g filter="url(#neon)" opacity=".9">{crisp}</g>',
+            f'<g filter="url(#warmglow)" opacity=".45">{crisp}</g>',
             crisp,
-            '<animate attributeName="opacity" values="1;1;0.8;1;1;0.9;1" '
-            'dur="5s" repeatCount="indefinite"/>',
+            '<animate attributeName="opacity" values="1;1;0.92;1;1;0.95;1" '
+            'dur="6s" repeatCount="indefinite"/>',
             "</g>",
         ]
     )
@@ -161,9 +203,9 @@ def draw_sign():
 
 def steam(x, begin):
     return (
-        f'<rect x="{x}" y="198" width="3" height="3" fill="#FFFFFF" opacity="0">'
+        f'<rect x="{x}" y="198" width="3" height="3" fill="#F4EFE6" opacity="0">'
         f'<animate attributeName="y" values="198;184" dur="2.4s" begin="{begin}s" repeatCount="indefinite"/>'
-        f'<animate attributeName="opacity" values="0;0.6;0" dur="2.4s" begin="{begin}s" repeatCount="indefinite"/>'
+        f'<animate attributeName="opacity" values="0;0.55;0" dur="2.4s" begin="{begin}s" repeatCount="indefinite"/>'
         "</rect>"
     )
 
@@ -172,23 +214,23 @@ def draw_decor():
     """Lampu meja hangat (kiri), kopi, dan tanaman hias di pot."""
     add_def(
         '<linearGradient id="lampglow" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0" stop-color="#FFD27F" stop-opacity=".42"/>'
+        '<stop offset="0" stop-color="#FFD27F" stop-opacity=".44"/>'
         '<stop offset="1" stop-color="#FFD27F" stop-opacity=".03"/>'
         "</linearGradient>"
     )
     light = (
         '<polygon points="204,168 252,168 276,222 180,222" fill="url(#lampglow)">'
-        '<animate attributeName="opacity" values="1;0.85;1" dur="4s" repeatCount="indefinite"/>'
+        '<animate attributeName="opacity" values="1;0.88;1" dur="4s" repeatCount="indefinite"/>'
         "</polygon>"
     )
     lamp = [
-        rect(210, 214, 36, 8, "#2a2f4a"),
-        rect(216, 210, 24, 4, "#3a4166"),
-        rect(225, 168, 6, 44, "#8892b0"),
-        rect(216, 150, 24, 6, "#FFB347"),
-        rect(210, 156, 36, 6, "#FF9F1C"),
-        rect(204, 162, 48, 6, "#E8850C"),
-        rect(216, 168, 24, 3, "#FFF1C2"),  # bohlam
+        rect(210, 214, 36, 8, "#2b211a"),
+        rect(216, 210, 24, 4, "#4a3222"),
+        rect(225, 168, 6, 44, BRASS),
+        rect(216, 150, 24, 6, "#E09F3E"),
+        rect(210, 156, 36, 6, "#CA6702"),
+        rect(204, 162, 48, 6, "#9B2226"),
+        rect(216, 168, 24, 3, "#FFF1C2"),  # bohlam hangat
     ]
     mug = [
         rect(492, 204, 18, 18, "#F4EFE6"),
@@ -199,7 +241,7 @@ def draw_decor():
         steam(498, 0),
         steam(504, 1.2),
     ]
-    leaf, leaf_light = "#1F7A4D", "#34C76F"
+    leaf, leaf_light = "#238636", "#3FB950"
     plant = [
         rect(159, 246, 6, 50, leaf),
         rect(153, 240, 18, 6, leaf_light),
@@ -235,8 +277,8 @@ CLOUD_CODES = {2, 3, 45, 48}
 SKY = {
     "pagi": {"stops": ("#7FD3FF", "#CDEFFF", "#FFE8B0"), "hill": "#3D6B73"},
     "siang": {"stops": ("#3FA9F5", "#7CCBFF", "#BDE8FF"), "hill": "#2F7D5A"},
-    "sore": {"stops": ("#2D1F5E", "#B1479B", "#FF9A4D"), "hill": "#24173D"},
-    "malam": {"stops": ("#050816", "#0E1433", "#1D2354"), "hill": "#080B1A"},
+    "sore": {"stops": ("#2C3E50", "#D97742", "#F4A261"), "hill": "#263238"},
+    "malam": {"stops": ("#070B14", "#101829", "#1B263B"), "hill": "#0A0E17"},
 }
 WIN_X, WIN_Y, WIN_W, WIN_H = 48, 90, 132, 108  # area kaca jendela
 
@@ -249,7 +291,7 @@ def fetch_json(url, headers=None, timeout=15):
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.load(response)
-    except Exception as error:  # jaringan / rate limit / JSON rusak
+    except Exception as error:
         print(f"Gagal mengambil {url}: {error}")
         return None
 
@@ -313,7 +355,7 @@ def cells_to_rects(cells, cx, cy, size, fill):
 
 def twinkle(x, y, size, dur, begin):
     return (
-        f'<rect x="{x}" y="{y}" width="{size}" height="{size}" fill="#FFFFFF">'
+        f'<rect x="{x}" y="{y}" width="{size}" height="{size}" fill="#FFF8E7">'
         f'<animate attributeName="opacity" values="1;0.15;1" dur="{dur}s" '
         f'begin="{begin}s" repeatCount="indefinite"/></rect>'
     )
@@ -352,8 +394,8 @@ def sky_scene(phase, cloudy, raining):
         parts.append(cells_to_rects(disc_cells(3), 84, 186, 6, "#FFC83D"))
         parts.append(cells_to_rects(disc_cells(2), 84, 186, 6, "#FFE680"))
     elif phase == "sore":
-        parts.append(cells_to_rects(disc_cells(3), 150, 174, 6, "#FF7A2F"))
-        parts.append(cells_to_rects(disc_cells(2), 150, 174, 6, "#FFB347"))
+        parts.append(cells_to_rects(disc_cells(3), 150, 174, 6, "#E76F51"))
+        parts.append(cells_to_rects(disc_cells(2), 150, 174, 6, "#F4A261"))
     elif phase == "malam":
         full = disc_cells(3)
         bite = {(gx + 1, gy - 1) for gx, gy in full}
@@ -364,9 +406,9 @@ def sky_scene(phase, cloudy, raining):
             for i, (sx, sy, size) in enumerate(stars):
                 parts.append(twinkle(sx, sy, size, 2 + (i % 3) * 0.7, i * 0.45))
 
-    cloud_color = {"pagi": "#FFFFFF", "siang": "#FFFFFF", "sore": "#C68BB5", "malam": "#2B3260"}[phase]
+    cloud_color = {"pagi": "#FFFFFF", "siang": "#FFFFFF", "sore": "#E9C46A", "malam": "#2B3548"}[phase]
     if raining:
-        cloud_color = "#3A4166" if phase == "malam" else "#7B849C"
+        cloud_color = "#333D4F" if phase == "malam" else "#7B849C"
     if phase == "siang" or cloudy:
         parts.append(cloud(54, 108, cloud_color, 12))
         parts.append(cloud(120, 132, cloud_color, -12))
@@ -385,7 +427,7 @@ def sky_scene(phase, cloudy, raining):
 
 
 def draw_window(ctx):
-    """Jendela dengan langit dinamis (jam WITA + kode cuaca Open-Meteo)."""
+    """Jendela kayu gelap dengan langit dinamis (jam WITA + cuaca Open-Meteo)."""
     phase = get_phase(ctx["now"])
     code = ctx["weather"]["code"]
     raining = code in RAIN_CODES
@@ -396,12 +438,12 @@ def draw_window(ctx):
     )
     add_def(f'<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">{stops}</linearGradient>')
     add_def(f'<clipPath id="glass">{rect(WIN_X, WIN_Y, WIN_W, WIN_H, "#000")}</clipPath>')
-    frame, edge = "#3A4166", "#4C5585"
+    frame, edge = "#3b281c", "#593d2b"
     return "\n".join(
         [
             f'<g clip-path="url(#glass)">{sky_scene(phase, cloudy, raining)}</g>',
-            rect(54, 96, 6, 18, "#FFFFFF", ' opacity=".16"'),
-            rect(60, 102, 6, 12, "#FFFFFF", ' opacity=".16"'),
+            rect(54, 96, 6, 18, "#FFFFFF", ' opacity=".14"'),
+            rect(60, 102, 6, 12, "#FFFFFF", ' opacity=".14"'),
             rect(42, 84, 144, 6, frame),
             rect(42, 198, 144, 6, frame),
             rect(42, 84, 6, 120, frame),
@@ -410,16 +452,15 @@ def draw_window(ctx):
             rect(48, 141, 132, 6, frame),
             rect(42, 84, 144, 2, edge),
             rect(36, 204, 156, 8, edge),
-            rect(36, 212, 156, 3, "#2A2F4A"),
+            rect(36, 212, 156, 3, "#261911"),
         ]
     )
 
 
 def draw_clock(ctx):
-    """Jam dinding pixel yang berjalan sendiri (SMIL), di kanan atas meja."""
+    """Jam dinding vintage kuningan & krem yang berjalan real-time."""
     now = ctx["now"]
     cx, cy = 600, 98
-    # sudut awal = waktu saat script jalan; setelah itu jarum berputar terus
     start_hour = ((now.hour % 12) + now.minute / 60) * 30
     start_minute = (now.minute + now.second / 60) * 6
     start_second = now.second * 6
@@ -439,24 +480,25 @@ def draw_clock(ctx):
         size = 4 if k % 3 == 0 else 2
         tx = round(cx + 14 * math.sin(angle)) - size // 2
         ty = round(cy - 14 * math.cos(angle)) - size // 2
-        ticks.append(rect(tx, ty, size, size, "#FFFFFF" if k % 3 == 0 else "#6E7681"))
+        ticks.append(rect(tx, ty, size, size, "#1F2430" if k % 3 == 0 else "#8B949E"))
 
     return "\n".join(
         [
-            rect(cx - 2, 60, 4, 12, "#3A4166"),  # paku/gantungan
-            cells_to_rects(disc_cells(5), cx, cy, 5, PURPLE),
-            cells_to_rects(disc_cells(4), cx, cy, 5, CYAN),
-            cells_to_rects(disc_cells(3), cx, cy, 5, "#0D1117"),
+            rect(cx - 2, 60, 4, 12, "#4a3222"),  # gantungan
+            cells_to_rects(disc_cells(5), cx, cy, 5, "#8C5E35"),  # ring luar kayu/perunggu
+            cells_to_rects(disc_cells(4), cx, cy, 5, BRASS),  # ring kuningan
+            cells_to_rects(disc_cells(3), cx, cy, 5, "#F4EFE6"),  # dial krem klasik
             *ticks,
-            hand(8, 3, "#FFFFFF", start_hour, 43200),
-            hand(12, 2, CYAN, start_minute, 3600),
-            hand(13, 1, "#FF4D6D", start_second, 60),
-            rect(cx - 2, cy - 2, 4, 4, PURPLE),
-            rect(cx - 30, 130, 60, 14, "#0A0E1A"),  # plakat lokasi
-            rect(cx - 30, 130, 60, 2, CYAN),
-            rect(cx - 30, 142, 60, 2, PURPLE),
-            f'<text x="{cx}" y="140" text-anchor="middle" font-family="monospace" '
-            f'font-size="8" font-weight="bold" fill="{CYAN}">BALIKPAPAN</text>',
+            hand(8, 3, "#1F2430", start_hour, 43200),
+            hand(12, 2, "#238636", start_minute, 3600),
+            hand(13, 1, "#DA3633", start_second, 60),
+            rect(cx - 2, cy - 2, 4, 4, "#8C5E35"),
+            # Plakat lokasi di bawah jam
+            rect(cx - 34, 130, 68, 15, "#0D1117"),
+            rect(cx - 34, 130, 68, 2, BRASS),
+            rect(cx - 34, 143, 68, 2, BRASS),
+            f'<text x="{cx}" y="140.5" text-anchor="middle" font-family="{MONO_FONT}" '
+            f'font-size="7.5" font-weight="700" letter-spacing="1" fill="{IVORY}">BALIKPAPAN</text>',
         ]
     )
 
@@ -483,7 +525,7 @@ def truncate(text, limit):
 
 
 def github_headers():
-    """Header GitHub API; pakai GITHUB_TOKEN kalau ada (limit lebih besar)."""
+    """Header GitHub API; pakai GITHUB_TOKEN kalau ada."""
     headers = {"Accept": "application/vnd.github+json"}
     token = os.environ.get("GITHUB_TOKEN")
     if token:
@@ -501,9 +543,9 @@ def fetch_commits(limit=MAX_COMMITS):
         payload = event.get("payload") or {}
         pushed = payload.get("commits") or []
         if pushed:
-            for item in reversed(pushed):  # dalam satu push: lama -> baru
+            for item in reversed(pushed):
                 commits.append((item.get("sha", "")[:7], first_line(item.get("message"))))
-        elif payload.get("head"):  # cadangan kalau array commits tidak ada
+        elif payload.get("head"):
             repo = (event.get("repo") or {}).get("name", "").split("/")[-1]
             commits.append((payload["head"][:7], f"push to {repo}"))
         if len(commits) >= limit:
@@ -519,7 +561,7 @@ LOG_PAGES = 3  # 3 halaman x 100 = maksimal 300 commit terbaru
 
 
 def fetch_all_commits():
-    """Riwayat commit publik lewat Search API (jauh lebih panjang dari Events API)."""
+    """Riwayat commit publik lewat Search API."""
     headers = github_headers()
     items, total = [], None
     for page in range(1, LOG_PAGES + 1):
@@ -538,41 +580,41 @@ def fetch_all_commits():
             )
         if len(data["items"]) < 100:
             break
-    if not items:  # cadangan: Events API (sekitar 90 hari terakhir)
+    if not items:
         items = [{"sha": s, "message": m, "date": None} for s, m in fetch_commits(30)]
     return {"total": total if total is not None else len(items), "items": items}
 
 
 MONITOR_LOG = 120  # jumlah commit yang diputar di layar monitor
-LOG_LINE = 10  # tinggi satu baris terminal (px)
+LOG_LINE = 11  # tinggi satu baris terminal (px)
 
 
 def commit_line(y, sha, message):
     return (
-        f'<text x="288" y="{y}" fill="#C9D1D9"><tspan fill="#FFD166">{escape(sha)}</tspan> '
-        f"{escape(truncate(message, 32))}</text>"
+        f'<text x="288" y="{y}" fill="#E6EDF3"><tspan fill="{AMBER}">{escape(sha)}</tspan> '
+        f"{escape(truncate(message, 30))}</text>"
     )
 
 
 def draw_monitor(ctx):
-    """Monitor di meja: terminal `git log --oneline` yang scroll tanpa putus."""
+    """Monitor di meja: terminal `git log --oneline` dengan font monospace tajam."""
     log = ctx.get("log") or {"total": 0, "items": []}
     items = log["items"][:MONITOR_LOG]
     count = len(items)
     add_def(f'<clipPath id="screen">{rect(282, 114, 228, 78, "#000")}</clipPath>')
-    add_def(f'<clipPath id="logclip">{rect(282, 137, 228, 55, "#000")}</clipPath>')
+    add_def(f'<clipPath id="logclip">{rect(282, 138, 228, 54, "#000")}</clipPath>')
     add_def(
         '<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">'
-        + rect(0, 0, 4, 1, "#000000", ' opacity=".28"')
+        + rect(0, 0, 4, 1, "#000000", ' opacity=".22"')
         + "</pattern>"
     )
-    first = 146
+    first = 148
     rows = "".join(
         commit_line(first + i * LOG_LINE, c["sha"], c["message"]) for i, c in enumerate(items)
     )
     if not items:
-        rows = f'<text x="288" y="{first}" fill="#6E7681">(belum ada commit publik)</text>'
-    elif count * LOG_LINE > 55:  # lebih panjang dari layar -> scroll tanpa putus
+        rows = f'<text x="288" y="{first}" fill="#8B949E">(belum ada commit publik)</text>'
+    elif count * LOG_LINE > 54:
         height = count * LOG_LINE
         again = "".join(
             commit_line(first + (count + i) * LOG_LINE, c["sha"], c["message"])
@@ -581,112 +623,111 @@ def draw_monitor(ctx):
         rows = (
             f"<g>{rows}{again}"
             '<animateTransform attributeName="transform" type="translate" '
-            f'values="0 0;0 -{height}" dur="{count * 0.9:.0f}s" repeatCount="indefinite"/></g>'
+            f'values="0 0;0 -{height}" dur="{count * 0.95:.0f}s" repeatCount="indefinite"/></g>'
         )
     add_def(
         '<linearGradient id="fadetop" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0" stop-color="#05080F" stop-opacity="1"/>'
-        '<stop offset="1" stop-color="#05080F" stop-opacity="0"/></linearGradient>'
+        '<stop offset="0" stop-color="#090D14" stop-opacity="1"/>'
+        '<stop offset="1" stop-color="#090D14" stop-opacity="0"/></linearGradient>'
         '<linearGradient id="fadebottom" x1="0" y1="1" x2="0" y2="0">'
-        '<stop offset="0" stop-color="#05080F" stop-opacity="1"/>'
-        '<stop offset="1" stop-color="#05080F" stop-opacity="0"/></linearGradient>'
+        '<stop offset="0" stop-color="#090D14" stop-opacity="1"/>'
+        '<stop offset="1" stop-color="#090D14" stop-opacity="0"/></linearGradient>'
     )
     cursor = animated_rect(
-        382, 116, 5, 8, CYAN,
+        396, 116, 5, 8, EMERALD,
         '<animate attributeName="opacity" values="1;0" dur="1s" '
         'calcMode="discrete" repeatCount="indefinite"/>',
     )
     return "\n".join(
         [
-            rect(276, 108, 240, 96, "#2B3350"),  # bezel
-            rect(276, 108, 240, 3, "#4C5585"),
-            rect(282, 114, 228, 78, "#05080F"),  # layar
-            f'<g font-family="monospace" font-size="8" clip-path="url(#screen)">'
-            f'<text x="288" y="123" fill="{CYAN}">$ git log --oneline</text>{cursor}'
-            f'<text x="288" y="133" fill="#6E7681">HEAD -> main | {log["total"]} commits</text>'
+            rect(276, 108, 240, 96, "#21262D"),  # bezel dark slate
+            rect(276, 108, 240, 3, "#30363D"),
+            rect(282, 114, 228, 78, "#090D14"),  # layar terminal
+            f'<g font-family="{MONO_FONT}" font-size="8" clip-path="url(#screen)">'
+            f'<text x="288" y="123" font-weight="700" fill="{EMERALD}">$ git log --oneline</text>{cursor}'
+            f'<text x="288" y="133" font-size="7.2" fill="#8B949E">HEAD -&gt; main | {log["total"]} commits</text>'
             f'<g clip-path="url(#logclip)">{rows}</g></g>',
-            rect(282, 137, 228, 8, "url(#fadetop)"),
-            rect(282, 184, 228, 8, "url(#fadebottom)"),
+            rect(282, 138, 228, 7, "url(#fadetop)"),
+            rect(282, 185, 228, 7, "url(#fadebottom)"),
             rect(282, 114, 228, 78, "url(#scan)"),
             animated_rect(
-                282, 114, 228, 78, CYAN,
-                '<animate attributeName="opacity" values=".03;.08;.03" dur="3s" '
+                282, 114, 228, 78, EMERALD,
+                '<animate attributeName="opacity" values=".02;.06;.02" dur="3.5s" '
                 'repeatCount="indefinite"/>',
             ),
-            rect(393, 197, 6, 4, CYAN),  # LED power
-            rect(390, 204, 12, 12, "#4C5585"),  # leher
-            rect(363, 214, 66, 8, "#4C5585"),  # alas
-            rect(330, 214, 132, 8, "#3A4166"),  # keyboard
-            rect(330, 216, 132, 2, "#8892B0"),
-            rect(330, 219, 132, 2, "#8892B0"),
-            rect(474, 216, 10, 6, "#3A4166"),  # mouse
+            rect(393, 197, 6, 4, EMERALD),  # LED power hijau
+            rect(390, 204, 12, 12, "#30363D"),  # leher stand
+            rect(363, 214, 66, 8, "#30363D"),  # alas stand
+            rect(330, 214, 132, 8, "#21262D"),  # keyboard mechanical
+            rect(330, 216, 132, 2, "#8B949E"),
+            rect(330, 219, 132, 2, "#6E7681"),
+            rect(474, 216, 10, 6, "#21262D"),  # mouse
         ]
     )
 
 
 BOOKS = [
-    ("PY", "#3776AB", "#FFD43B"),
-    ("HTML", "#E8782A", "#FFFFFF"),
-    ("CSS", "#2965F1", "#FFFFFF"),
-    ("JS", "#F7DF1E", "#1A1A1A"),
-    ("TS", "#3178C6", "#FFFFFF"),
-    ("PHP", "#8892BF", "#FFFFFF"),
-    ("REACT", "#61DAFB", "#0D1117"),
-    ("SVELTE", "#FF3E00", "#FFFFFF"),
-    ("GIT", "#2E3440", "#F05032"),
+    ("PY", "#3572A5", "#FFD43B"),
+    ("HTML", "#C85A32", "#FFF8E7"),
+    ("CSS", "#2B5B84", "#FFF8E7"),
+    ("JS", "#D4A338", "#161B22"),
+    ("TS", "#3178C6", "#FFF8E7"),
+    ("PHP", "#5C6B8A", "#FFF8E7"),
+    ("REACT", "#2E7D7B", "#E6EDF3"),
+    ("SVELTE", "#B84A27", "#FFF8E7"),
+    ("GIT", "#263238", "#F78166"),
 ]
-BOOK_HEIGHTS = [42, 36, 45, 39]
+BOOK_HEIGHTS = [42, 37, 45, 40]
 
 
 def book(x, floor, height, label, color, ink):
-    mid = floor - height // 2
+    mid = floor - height // 2 + 1
     return "".join(
         [
             rect(x, floor - height, 18, height, color),
-            rect(x, floor - height, 3, height, "#FFFFFF", ' opacity=".2"'),
-            rect(x, floor - height + 5, 18, 3, "#000000", ' opacity=".25"'),
-            rect(x, floor - 8, 18, 3, "#000000", ' opacity=".25"'),
+            rect(x, floor - height, 3, height, "#FFFFFF", ' opacity=".18"'),
+            rect(x, floor - height + 5, 18, 2, "#000000", ' opacity=".25"'),
+            rect(x, floor - 7, 18, 2, "#000000", ' opacity=".25"'),
             f'<text transform="translate({x + 11.5},{mid}) rotate(-90)" text-anchor="middle" '
-            f'font-family="monospace" font-size="7" font-weight="bold" fill="{ink}">{label}</text>',
+            f'font-family="{MONO_FONT}" font-size="6.8" font-weight="700" letter-spacing="0.4" fill="{ink}">{label}</text>',
         ]
     )
 
 
 def draw_bookshelf():
-    """Rak buku dinding kanan: satu buku untuk tiap bahasa/teknologi."""
-    wood, edge = "#4A3350", "#5C4163"
+    """Rak buku kayu walnut di dinding kanan."""
+    wood, edge = "#4a3222", "#694832"
     parts = [
-        rect(660, 72, 150, 204, wood),  # rangka
-        rect(666, 78, 138, 162, "#0B0E1C"),  # panel belakang
+        rect(660, 72, 150, 204, wood),  # rangka kayu walnut
+        rect(666, 78, 138, 162, "#10141D"),  # panel belakang gelap
         rect(660, 72, 150, 3, edge),
     ]
     for floor in (126, 180, 234):
         parts += [rect(666, floor, 138, 6, wood), rect(666, floor, 138, 2, edge)]
-    # 9 buku: 4 + 4 di dua rak atas, 1 di rak bawah
     layout = {126: BOOKS[0:4], 180: BOOKS[4:8], 234: BOOKS[8:9]}
     for floor, items in layout.items():
         for i, (label, color, ink) in enumerate(items):
             parts.append(book(672 + i * 21, floor, BOOK_HEIGHTS[i % 4], label, color, ink))
     parts += [
-        rect(768, 102, 18, 12, "#FFD166"),  # piala di rak atas
-        rect(765, 102, 3, 6, "#FFD166"),
-        rect(786, 102, 3, 6, "#FFD166"),
-        rect(774, 114, 6, 6, "#D9A441"),
-        rect(768, 120, 18, 6, "#D9A441"),
-        rect(774, 150, 6, 18, "#34C76F"),  # kaktus di rak tengah
-        rect(768, 156, 6, 3, "#34C76F"),
-        rect(768, 150, 3, 9, "#34C76F"),
-        rect(780, 159, 6, 3, "#34C76F"),
-        rect(780, 153, 3, 9, "#34C76F"),
+        rect(768, 102, 18, 12, AMBER),  # piala kuningan di rak atas
+        rect(765, 102, 3, 6, AMBER),
+        rect(786, 102, 3, 6, AMBER),
+        rect(774, 114, 6, 6, BRASS),
+        rect(768, 120, 18, 6, BRASS),
+        rect(774, 150, 6, 18, EMERALD),  # kaktus di rak tengah
+        rect(768, 156, 6, 3, EMERALD),
+        rect(768, 150, 3, 9, EMERALD),
+        rect(780, 159, 6, 3, EMERALD),
+        rect(780, 153, 3, 9, EMERALD),
         rect(768, 168, 18, 12, "#B4532A"),
-        rect(702, 225, 36, 9, PURPLE),  # tumpukan buku di rak bawah
-        rect(705, 216, 32, 9, CYAN),
-        rect(700, 207, 38, 9, "#E8782A"),
-        rect(666, 240, 138, 36, "#2F2540"),  # lemari bawah
+        rect(702, 225, 36, 9, "#2E7D7B"),  # tumpukan buku estetik di rak bawah
+        rect(705, 216, 32, 9, BRASS),
+        rect(700, 207, 38, 9, "#C85A32"),
+        rect(666, 240, 138, 36, "#362419"),  # lemari bawah walnut
         rect(666, 240, 138, 3, edge),
-        rect(733, 243, 3, 33, "#1B1424"),
-        rect(722, 255, 6, 12, "#D9A441"),
-        rect(741, 255, 6, 12, "#D9A441"),
+        rect(733, 243, 3, 33, "#22160f"),
+        rect(722, 255, 6, 12, BRASS),
+        rect(741, 255, 6, 12, BRASS),
     ]
     return "\n".join(parts)
 
@@ -770,24 +811,24 @@ def draw_cat():
     tail_x, tail_y = CAT_X + 13 * c, CAT_Y + 6 * c
     pivot = f"{tail_x + c // 2} {tail_y + 6 * c + c // 2}"
     glow = (
-        f'<g opacity="0">{sprite(CAT_HEAD, CAT_X, CAT_Y, c, color="#7DF9FF")}'
-        '<animate attributeName="opacity" values="0.02;0.22;0.08;0.18;0.02" '
+        f'<g opacity="0">{sprite(CAT_HEAD, CAT_X, CAT_Y, c, color="#D8F3DC")}'
+        '<animate attributeName="opacity" values="0.02;0.18;0.06;0.15;0.02" '
         'dur="2.2s" repeatCount="indefinite"/></g>'
     )
     code_lines = [
-        f'<rect x="529" y="{190 + i * 7}" width="{w}" height="2" fill="#00A8C6">'
+        f'<rect x="529" y="{190 + i * 7}" width="{w}" height="2" fill="#238636">'
         f'<animate attributeName="opacity" values="1;0.3;1" dur="{1.4 + i * 0.3}s" '
         f'begin="{i * 0.2}s" repeatCount="indefinite"/></rect>'
         for i, w in enumerate((6, 4, 5, 3))
     ]
     laptop = [
         rect(520, 222, 78, 3, "#000000", ' opacity=".3"'),  # bayangan di meja
-        rect(522, 217, 62, 5, "#9AA4C4"),  # badan laptop
-        rect(522, 217, 62, 2, "#C9D1E8"),
-        rect(522, 182, 5, 35, "#4C5585"),  # punggung layar
+        rect(522, 217, 62, 5, "#8B949E"),  # badan laptop
+        rect(522, 217, 62, 2, "#C9D1D9"),
+        rect(522, 182, 5, 35, "#30363D"),  # punggung layar
         animated_rect(
-            527, 185, 10, 29, "#BFF8FF",
-            '<animate attributeName="opacity" values="0.75;1;0.82;0.95;0.75" '
+            527, 185, 10, 29, "#E6F4EA",
+            '<animate attributeName="opacity" values="0.78;1;0.84;0.96;0.78" '
             'dur="2.2s" repeatCount="indefinite"/>',
         ),
         *code_lines,
@@ -815,23 +856,23 @@ HEART = [
 
 
 def draw_poster():
-    """Poster kecil bergambar hati (HP) di dinding antara jendela dan monitor."""
+    """Poster pixel art berbingkai kayu di dinding antara jendela dan monitor."""
     cells = {
         (gx, gy)
         for gy, row in enumerate(HEART)
         for gx, char in enumerate(row)
         if char == "#"
     }
-    heart = cells_to_rects(cells, 216, 107, 4, "#FF4D6D")
-    sparkle = rect(218, 105, 4, 4, "#FFFFFF", ' opacity=".5"')
+    heart = cells_to_rects(cells, 216, 107, 4, "#E63946")
+    sparkle = rect(218, 105, 4, 4, "#FFF8E7", ' opacity=".55"')
     return "\n".join(
         [
-            rect(204, 96, 48, 42, "#3A4166"),
+            rect(204, 96, 48, 42, "#593d2b"),
             rect(207, 99, 42, 36, "#0D1117"),
             f"<g>{heart}{sparkle}"
-            '<animate attributeName="opacity" values="1;0.65;1" dur="1.6s" '
+            '<animate attributeName="opacity" values="1;0.7;1" dur="1.8s" '
             'repeatCount="indefinite"/></g>',
-            rect(204, 96, 48, 2, "#4C5585"),
+            rect(204, 96, 48, 2, BRASS),
         ]
     )
 
@@ -846,6 +887,7 @@ def svg_wrap(body):
         f"<title>Pixel Studio - {USERNAME}</title>\n"
         f"<defs>\n{defs}\n</defs>\n{body}\n</svg>\n"
     )
+
 
 def build_svg(ctx):
     del DEFS[:]
