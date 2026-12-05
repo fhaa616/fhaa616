@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./assets/header.svg" alt="Awang Alfha Pixel Studio" width="100%" />
   <br/>
-  <img src="https://readme-typing-svg.herokuapp.com?font=JetBrains+Mono&weight=600&size=15&duration=3200&pause=1000&color=7DD3FC&center=true&vCenter=true&width=680&lines=Informatics+Undergraduate+%40+ITK+Balikpapan;Frontend+%26+Backend+Web+Developer;Abydos+Foreclosure+Task+Force+%E2%80%94+Standing+By" alt="Typing Status" />
+  <img src="https://readme-typing-svg.herokuapp.com?font=JetBrains+Mono&weight=600&size=15&duration=3200&pause=1000&color=7DD3FC&center=true&vCenter=true&width=680&lines=Informatics+Undergraduate+%40+ITK+Balikpapan;Frontend+%26+Backend+Web+Developer;Supremacy+Takanashi+Hoshino+%E2%80%94+Standing+By" alt="Typing Status" />
   <br/>
   <sub>The window shows real-time weather &amp; WITA time in Balikpapan. The monitor scrolls my latest commits; the shelf holds a book for each language I write.</sub>
   <br/><br/>
