@@ -70,21 +70,21 @@ def draw_background():
 
 
 def draw_desk():
-    """Meja kerja kayu dengan unit laci di sisi kanan."""
+    """Meja kerja kayu; sisi kanan dikosongkan untuk laptop mini + kucing."""
     return "\n".join(
         [
-            rect(216, 326, 408, 10, "#000000", ' opacity=".28"'),  # bayangan lantai
-            rect(222, 246, 12, 84, "#4e3425"),  # kaki kiri
-            rect(606, 246, 12, 84, "#4e3425"),  # kaki kanan
-            rect(480, 246, 120, 66, "#5a3d2b"),  # unit laci
-            rect(486, 252, 108, 24, "#6b4a35"),
-            rect(486, 282, 108, 24, "#6b4a35"),
-            rect(528, 261, 24, 6, "#d9a441"),  # gagang
-            rect(528, 291, 24, 6, "#d9a441"),
-            rect(216, 234, 408, 12, "#4e3425"),  # apron
-            rect(210, 222, 420, 12, "#6b4a35"),  # permukaan meja
-            rect(210, 222, 420, 3, "#8a6247"),
-            rect(210, 231, 420, 3, "#3d2a1e"),
+            rect(204, 326, 432, 10, "#000000", ' opacity=".28"'),  # bayangan lantai
+            rect(210, 246, 12, 84, "#4e3425"),  # kaki kiri
+            rect(618, 246, 12, 84, "#4e3425"),  # kaki kanan
+            rect(498, 246, 114, 66, "#5a3d2b"),  # unit laci
+            rect(504, 252, 102, 24, "#6b4a35"),
+            rect(504, 282, 102, 24, "#6b4a35"),
+            rect(540, 261, 24, 6, "#d9a441"),  # gagang
+            rect(540, 291, 24, 6, "#d9a441"),
+            rect(204, 234, 432, 12, "#4e3425"),  # apron
+            rect(198, 222, 444, 12, "#6b4a35"),  # permukaan meja
+            rect(198, 222, 444, 3, "#8a6247"),
+            rect(198, 231, 444, 3, "#3d2a1e"),
         ]
     )
 
@@ -169,7 +169,7 @@ def steam(x, begin):
 
 
 def draw_decor():
-    """Lampu meja hangat, kopi, dan tanaman hias di pot."""
+    """Lampu meja hangat (kiri), kopi, dan tanaman hias di pot."""
     add_def(
         '<linearGradient id="lampglow" x1="0" y1="0" x2="0" y2="1">'
         '<stop offset="0" stop-color="#FFD27F" stop-opacity=".42"/>'
@@ -177,48 +177,48 @@ def draw_decor():
         "</linearGradient>"
     )
     light = (
-        '<polygon points="546,168 594,168 624,222 516,222" fill="url(#lampglow)">'
+        '<polygon points="204,168 252,168 276,222 180,222" fill="url(#lampglow)">'
         '<animate attributeName="opacity" values="1;0.85;1" dur="4s" repeatCount="indefinite"/>'
         "</polygon>"
     )
     lamp = [
-        rect(552, 214, 36, 8, "#2a2f4a"),
-        rect(558, 210, 24, 4, "#3a4166"),
-        rect(567, 168, 6, 44, "#8892b0"),
-        rect(558, 150, 24, 6, "#FFB347"),
-        rect(552, 156, 36, 6, "#FF9F1C"),
-        rect(546, 162, 48, 6, "#E8850C"),
-        rect(558, 168, 24, 3, "#FFF1C2"),  # bohlam
+        rect(210, 214, 36, 8, "#2a2f4a"),
+        rect(216, 210, 24, 4, "#3a4166"),
+        rect(225, 168, 6, 44, "#8892b0"),
+        rect(216, 150, 24, 6, "#FFB347"),
+        rect(210, 156, 36, 6, "#FF9F1C"),
+        rect(204, 162, 48, 6, "#E8850C"),
+        rect(216, 168, 24, 3, "#FFF1C2"),  # bohlam
     ]
     mug = [
-        rect(240, 204, 18, 18, "#F4EFE6"),
-        rect(258, 207, 6, 3, "#F4EFE6"),
-        rect(261, 207, 3, 12, "#F4EFE6"),
-        rect(258, 216, 6, 3, "#F4EFE6"),
-        rect(242, 206, 14, 3, "#5B3A29"),
-        steam(246, 0),
-        steam(252, 1.2),
+        rect(492, 204, 18, 18, "#F4EFE6"),
+        rect(510, 207, 6, 3, "#F4EFE6"),
+        rect(513, 207, 3, 12, "#F4EFE6"),
+        rect(510, 216, 6, 3, "#F4EFE6"),
+        rect(494, 206, 14, 3, "#5B3A29"),
+        steam(498, 0),
+        steam(504, 1.2),
     ]
     leaf, leaf_light = "#1F7A4D", "#34C76F"
     plant = [
-        rect(183, 246, 6, 50, leaf),
-        rect(177, 240, 18, 6, leaf_light),
-        rect(171, 246, 30, 6, leaf),
-        rect(153, 258, 30, 6, leaf_light),
-        rect(147, 264, 24, 6, leaf),
-        rect(189, 252, 30, 6, leaf_light),
-        rect(195, 258, 24, 6, leaf),
-        rect(159, 276, 24, 6, leaf_light),
-        rect(189, 270, 24, 6, leaf_light),
+        rect(159, 246, 6, 50, leaf),
+        rect(153, 240, 18, 6, leaf_light),
+        rect(147, 246, 30, 6, leaf),
+        rect(129, 258, 30, 6, leaf_light),
+        rect(123, 264, 24, 6, leaf),
+        rect(165, 252, 30, 6, leaf_light),
+        rect(171, 258, 24, 6, leaf),
+        rect(135, 276, 24, 6, leaf_light),
+        rect(165, 270, 24, 6, leaf_light),
     ]
     sway = (
         '<animateTransform attributeName="transform" type="rotate" '
-        'values="-1.5 186 294;1.5 186 294;-1.5 186 294" dur="5s" repeatCount="indefinite"/>'
+        'values="-1.5 162 294;1.5 162 294;-1.5 162 294" dur="5s" repeatCount="indefinite"/>'
     )
     pot = [
-        rect(162, 294, 48, 8, "#C9653A"),
-        rect(168, 302, 36, 28, "#B4532A"),
-        rect(168, 324, 36, 6, "#8f3f1f"),
+        rect(138, 294, 48, 8, "#C9653A"),
+        rect(144, 302, 36, 28, "#B4532A"),
+        rect(144, 324, 36, 6, "#8f3f1f"),
     ]
     return "\n".join(
         [light, *lamp, *mug, "<g>", *plant, sway, "</g>", *pot]
@@ -720,6 +720,38 @@ def draw_cat():
     return "\n".join([*laptop, sprite(merged, CAT_X, CAT_Y), tail, paws, glow])
 
 
+HEART = [
+    ".##.##.",
+    "#######",
+    "#######",
+    ".#####.",
+    "..###..",
+    "...#...",
+]
+
+
+def draw_poster():
+    """Poster kecil bergambar hati (HP) di dinding antara jendela dan monitor."""
+    cells = {
+        (gx, gy)
+        for gy, row in enumerate(HEART)
+        for gx, char in enumerate(row)
+        if char == "#"
+    }
+    heart = cells_to_rects(cells, 216, 107, 4, "#FF4D6D")
+    sparkle = rect(218, 105, 4, 4, "#FFFFFF", ' opacity=".5"')
+    return "\n".join(
+        [
+            rect(204, 96, 48, 42, "#3A4166"),
+            rect(207, 99, 42, 36, "#0D1117"),
+            f"<g>{heart}{sparkle}"
+            '<animate attributeName="opacity" values="1;0.65;1" dur="1.6s" '
+            'repeatCount="indefinite"/></g>',
+            rect(204, 96, 48, 2, "#4C5585"),
+        ]
+    )
+
+
 def svg_wrap(body):
     defs = "\n".join(DEFS)
     return (
@@ -742,6 +774,7 @@ def build_svg(ctx):
         draw_bookshelf(),
         draw_window(ctx),
         draw_clock(ctx),
+        draw_poster(),
         draw_cat(),
     ]
     return svg_wrap("\n".join(layers))
