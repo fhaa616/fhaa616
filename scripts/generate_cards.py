@@ -3,8 +3,11 @@ import html
 import json
 import os
 import re
+import ssl
 import urllib.request
 from datetime import datetime, timedelta, timezone
+
+ssl._create_default_https_context = ssl._create_unverified_context
 
 USERNAME = "fhaa616"
 LOCATION = "Indonesia, Balikpapan"
@@ -13,6 +16,7 @@ MONO_FONT = "'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMon
 
 SKY_BLUE = "#38BDF8"
 ICE_BLUE = "#7DD3FC"
+SOFT_BLUE = "#60A5FA"
 HOSHINO_PINK = "#F472B6"
 CLOUD_WHITE = "#F8FAFC"
 
@@ -28,6 +32,39 @@ LANG_COLORS = {
     "Shell": "#7DD3FC",
     "Dart": "#0EA5E9",
 }
+
+TECH_ROWS = [
+    (
+        "FRONTEND",
+        [
+            ("React", SKY_BLUE),
+            ("Svelte", HOSHINO_PINK),
+            ("Tailwind CSS", ICE_BLUE),
+            ("TypeScript", SOFT_BLUE),
+            ("Vite", SKY_BLUE),
+        ],
+    ),
+    (
+        "BACKEND & DB",
+        [
+            ("Node.js", SKY_BLUE),
+            ("Express", ICE_BLUE),
+            ("PostgreSQL", SOFT_BLUE),
+            ("Prisma", HOSHINO_PINK),
+            ("Supabase", SKY_BLUE),
+        ],
+    ),
+    (
+        "WORKFLOW",
+        [
+            ("Git", HOSHINO_PINK),
+            ("GitHub Actions", SKY_BLUE),
+            ("Vercel", ICE_BLUE),
+            ("VS Code", SOFT_BLUE),
+            ("Linux", SKY_BLUE),
+        ],
+    ),
+]
 
 
 def fetch_json(url):
@@ -236,6 +273,30 @@ def build_languages_svg(languages):
 </svg>"""
 
 
+def build_stack_svg():
+    items_svg = []
+    for r_idx, (category, pills) in enumerate(TECH_ROWS):
+        y = 66 + r_idx * 38
+        items_svg.append(
+            f'<text x="28" y="{y}" font-family="{MONO_FONT}" font-size="11" font-weight="bold" letter-spacing="1" fill="#94A3B8">{html.escape(category)}</text>'
+        )
+        cx = 152
+        for label, accent in pills:
+            pw = round(len(label) * 7.6 + 30)
+            items_svg.append(
+                f'<rect x="{cx}" y="{y - 15}" width="{pw}" height="22" rx="6" fill="#131E33" stroke="{accent}" stroke-width="1"/>'
+                f'<circle cx="{cx + 12}" cy="{y - 4}" r="3.5" fill="{accent}"/>'
+                f'<text x="{cx + 22}" y="{y}" font-family="{MONO_FONT}" font-size="11.5" fill="#E2E8F0">{html.escape(label)}</text>'
+            )
+            cx += pw + 10
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="840" height="172" viewBox="0 0 840 172">
+  <rect x="1" y="1" width="838" height="170" rx="10" fill="#0D1526" stroke="#1E3A5F" stroke-width="1.5"/>
+  <text x="28" y="34" font-family="{MONO_FONT}" font-size="13" font-weight="bold" fill="{SKY_BLUE}">&gt; TECH STACK &amp; TOOLS</text>
+  {''.join(items_svg)}
+</svg>"""
+
+
 def build_activity_svg(contrib):
     level_colors = {
         0: "#131E33",
@@ -276,11 +337,13 @@ def main():
         "about.svg": build_about_svg(info),
         "stats.svg": build_stats_svg(info, contrib),
         "languages.svg": build_languages_svg(info["languages"]),
+        "stack.svg": build_stack_svg(),
         "activity.svg": build_activity_svg(contrib),
     }
     for filename, content in files.items():
         with open(os.path.join(ASSETS_DIR, filename), "w", encoding="utf-8") as f:
             f.write(content)
+    print("Berhasil generate 5 kartu SVG di assets/")
 
 
 if __name__ == "__main__":
