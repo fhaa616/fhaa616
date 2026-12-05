@@ -543,52 +543,83 @@ def fetch_all_commits():
     return {"total": total if total is not None else len(items), "items": items}
 
 
+MONITOR_LOG = 120  # jumlah commit yang diputar di layar monitor
+LOG_LINE = 10  # tinggi satu baris terminal (px)
+
+
+def commit_line(y, sha, message):
+    return (
+        f'<text x="288" y="{y}" fill="#C9D1D9"><tspan fill="#FFD166">{escape(sha)}</tspan> '
+        f"{escape(truncate(message, 32))}</text>"
+    )
+
+
 def draw_monitor(ctx):
-    """Monitor di meja dengan terminal `git log --oneline` live."""
-    add_def(f'<clipPath id="screen">{rect(288, 114, 234, 78, "#000")}</clipPath>')
+    """Monitor di meja: terminal `git log --oneline` yang scroll tanpa putus."""
+    log = ctx.get("log") or {"total": 0, "items": []}
+    items = log["items"][:MONITOR_LOG]
+    count = len(items)
+    add_def(f'<clipPath id="screen">{rect(282, 114, 228, 78, "#000")}</clipPath>')
+    add_def(f'<clipPath id="logclip">{rect(282, 137, 228, 55, "#000")}</clipPath>')
     add_def(
         '<pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">'
         + rect(0, 0, 4, 1, "#000000", ' opacity=".28"')
         + "</pattern>"
     )
-    rows = [f'<text x="294" y="123" fill="{CYAN}">$ git log --oneline</text>']
-    y = 123
-    commits = ctx.get("commits") or []
-    for sha, message in commits[:MAX_COMMITS]:
-        y += 10
-        rows.append(
-            f'<text x="294" y="{y}" fill="#C9D1D9"><tspan fill="#FFD166">{escape(sha)}</tspan> '
-            f"{escape(truncate(message, 32))}</text>"
+    first = 146
+    rows = "".join(
+        commit_line(first + i * LOG_LINE, c["sha"], c["message"]) for i, c in enumerate(items)
+    )
+    if not items:
+        rows = f'<text x="288" y="{first}" fill="#6E7681">(belum ada commit publik)</text>'
+    elif count * LOG_LINE > 55:  # lebih panjang dari layar -> scroll tanpa putus
+        height = count * LOG_LINE
+        again = "".join(
+            commit_line(first + (count + i) * LOG_LINE, c["sha"], c["message"])
+            for i, c in enumerate(items)
         )
-    if not commits:
-        y += 10
-        rows.append(f'<text x="294" y="{y}" fill="#6E7681">(belum ada push publik)</text>')
-    y += 10
-    rows.append(f'<text x="294" y="{y}" fill="{PURPLE}">$</text>')
+        rows = (
+            f"<g>{rows}{again}"
+            '<animateTransform attributeName="transform" type="translate" '
+            f'values="0 0;0 -{height}" dur="{count * 0.9:.0f}s" repeatCount="indefinite"/></g>'
+        )
+    add_def(
+        '<linearGradient id="fadetop" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0" stop-color="#05080F" stop-opacity="1"/>'
+        '<stop offset="1" stop-color="#05080F" stop-opacity="0"/></linearGradient>'
+        '<linearGradient id="fadebottom" x1="0" y1="1" x2="0" y2="0">'
+        '<stop offset="0" stop-color="#05080F" stop-opacity="1"/>'
+        '<stop offset="1" stop-color="#05080F" stop-opacity="0"/></linearGradient>'
+    )
     cursor = animated_rect(
-        304, y - 7, 5, 8, CYAN,
+        382, 116, 5, 8, CYAN,
         '<animate attributeName="opacity" values="1;0" dur="1s" '
         'calcMode="discrete" repeatCount="indefinite"/>',
     )
     return "\n".join(
         [
-            rect(282, 108, 246, 96, "#2B3350"),  # bezel
-            rect(282, 108, 246, 3, "#4C5585"),
-            rect(288, 114, 234, 78, "#05080F"),  # layar
-            f'<g font-family="monospace" font-size="8" clip-path="url(#screen)">{"".join(rows)}{cursor}</g>',
-            rect(288, 114, 234, 78, "url(#scan)"),
+            rect(276, 108, 240, 96, "#2B3350"),  # bezel
+            rect(276, 108, 240, 3, "#4C5585"),
+            rect(282, 114, 228, 78, "#05080F"),  # layar
+            f'<g font-family="monospace" font-size="8" clip-path="url(#screen)">'
+            f'<text x="288" y="123" fill="{CYAN}">$ git log --oneline</text>{cursor}'
+            f'<text x="288" y="133" fill="#6E7681">HEAD -> main | {log["total"]} commits</text>'
+            f'<g clip-path="url(#logclip)">{rows}</g></g>',
+            rect(282, 137, 228, 8, "url(#fadetop)"),
+            rect(282, 184, 228, 8, "url(#fadebottom)"),
+            rect(282, 114, 228, 78, "url(#scan)"),
             animated_rect(
-                288, 114, 234, 78, CYAN,
+                282, 114, 228, 78, CYAN,
                 '<animate attributeName="opacity" values=".03;.08;.03" dur="3s" '
                 'repeatCount="indefinite"/>',
             ),
-            rect(402, 197, 6, 4, CYAN),  # LED power
-            rect(399, 204, 12, 12, "#4C5585"),  # leher
-            rect(372, 214, 66, 8, "#4C5585"),  # alas
-            rect(336, 214, 138, 8, "#3A4166"),  # keyboard
-            rect(336, 216, 138, 2, "#8892B0"),
-            rect(336, 219, 138, 2, "#8892B0"),
-            rect(492, 216, 10, 6, "#3A4166"),  # mouse
+            rect(393, 197, 6, 4, CYAN),  # LED power
+            rect(390, 204, 12, 12, "#4C5585"),  # leher
+            rect(363, 214, 66, 8, "#4C5585"),  # alas
+            rect(330, 214, 132, 8, "#3A4166"),  # keyboard
+            rect(330, 216, 132, 2, "#8892B0"),
+            rect(330, 219, 132, 2, "#8892B0"),
+            rect(474, 216, 10, 6, "#3A4166"),  # mouse
         ]
     )
 
@@ -834,7 +865,6 @@ def build_svg(ctx):
 def main():
     ctx = {"now": datetime.now(WITA)}
     ctx["weather"] = fetch_weather()
-    ctx["commits"] = fetch_commits()
     ctx["log"] = fetch_all_commits()
     svg = build_svg(ctx)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
