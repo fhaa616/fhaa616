@@ -691,7 +691,8 @@ def draw_bookshelf():
     return "\n".join(parts)
 
 
-CAT_X, CAT_Y = 672, 258  # pojok kiri-atas sprite kucing (kaki menapak lantai di y=336)
+CAT_CELL = 5  # ukuran 1 pixel kucing (px)
+CAT_X, CAT_Y = 558, 222 - 13 * CAT_CELL  # duduk di permukaan meja (y=222)
 CAT_COLORS = {"o": "#F28C28", "d": "#C9660F", "w": "#FFE3B3", "k": "#2B1B12", "p": "#FF8FA3"}
 CAT_HEAD = [
     ".o....o.",
@@ -758,48 +759,49 @@ def animate_transform(kind, values, dur, begin=0):
 
 
 def draw_cat():
-    """Kucing oren duduk ngoding di laptop mini (lantai kanan meja)."""
+    """Kucing oren duduk di atas meja, ngoding di laptop mini."""
+    c = CAT_CELL
     head_rows = CAT_HEAD + [""] * (len(CAT_BODY) - len(CAT_HEAD))
     merged = [
         "".join(h[i] if i < len(h) and h[i] != "." else b[i] for i in range(len(b)))
         if h else b
         for h, b in zip(head_rows, CAT_BODY)
     ]
-    tail_x, tail_y = CAT_X + 13 * 6, CAT_Y + 6 * 6
-    pivot = f"{tail_x + 3} {tail_y + 6 * 6 + 3}"
+    tail_x, tail_y = CAT_X + 13 * c, CAT_Y + 6 * c
+    pivot = f"{tail_x + c // 2} {tail_y + 6 * c + c // 2}"
     glow = (
-        f'<g opacity="0">{sprite(CAT_HEAD, CAT_X, CAT_Y, color="#7DF9FF")}'
+        f'<g opacity="0">{sprite(CAT_HEAD, CAT_X, CAT_Y, c, color="#7DF9FF")}'
         '<animate attributeName="opacity" values="0.02;0.22;0.08;0.18;0.02" '
         'dur="2.2s" repeatCount="indefinite"/></g>'
     )
     code_lines = [
-        f'<rect x="645" y="{297 + i * 8}" width="{w}" height="2" fill="#00A8C6">'
+        f'<rect x="529" y="{190 + i * 7}" width="{w}" height="2" fill="#00A8C6">'
         f'<animate attributeName="opacity" values="1;0.3;1" dur="{1.4 + i * 0.3}s" '
         f'begin="{i * 0.2}s" repeatCount="indefinite"/></rect>'
-        for i, w in enumerate((8, 5, 7, 4))
+        for i, w in enumerate((6, 4, 5, 3))
     ]
     laptop = [
-        rect(630, 336, 140, 4, "#000000", ' opacity=".3"'),  # bayangan
-        rect(636, 330, 72, 6, "#9AA4C4"),  # badan laptop
-        rect(636, 330, 72, 2, "#C9D1E8"),
-        rect(636, 288, 6, 42, "#4C5585"),  # punggung layar
+        rect(520, 222, 78, 3, "#000000", ' opacity=".3"'),  # bayangan di meja
+        rect(522, 217, 62, 5, "#9AA4C4"),  # badan laptop
+        rect(522, 217, 62, 2, "#C9D1E8"),
+        rect(522, 182, 5, 35, "#4C5585"),  # punggung layar
         animated_rect(
-            642, 291, 12, 36, "#BFF8FF",
+            527, 185, 10, 29, "#BFF8FF",
             '<animate attributeName="opacity" values="0.75;1;0.82;0.95;0.75" '
             'dur="2.2s" repeatCount="indefinite"/>',
         ),
         *code_lines,
     ]
     paws = "".join(
-        f"<g>{sprite(CAT_PAW, CAT_X + dx, CAT_Y + 60)}"
-        f'{animate_transform("translate", "0 0;0 -4;0 0", 0.5, begin)}</g>'
-        for dx, begin in ((0, 0), (24, 0.25))
+        f"<g>{sprite(CAT_PAW, CAT_X + dx * c, CAT_Y + 10 * c, c)}"
+        f'{animate_transform("translate", "0 0;0 -3;0 0", 0.5, begin)}</g>'
+        for dx, begin in ((0, 0), (4, 0.25))
     )
     tail = (
-        f"<g>{sprite(CAT_TAIL, tail_x, tail_y)}"
+        f"<g>{sprite(CAT_TAIL, tail_x, tail_y, c)}"
         f'{animate_transform("rotate", f"0 {pivot};9 {pivot};0 {pivot};-5 {pivot};0 {pivot}", 1.8)}</g>'
     )
-    return "\n".join([*laptop, sprite(merged, CAT_X, CAT_Y), tail, paws, glow])
+    return "\n".join([*laptop, sprite(merged, CAT_X, CAT_Y, c), tail, paws, glow])
 
 
 HEART = [
