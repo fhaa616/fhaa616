@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+
 """Pixel Studio generator untuk profil GitHub fhaa616.
 
 Menulis assets/header.svg (840x360) hanya dengan library standar Python.
