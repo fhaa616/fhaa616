@@ -416,33 +416,47 @@ def draw_window(ctx):
 
 
 def draw_clock(ctx):
-    """Jam dinding pixel: jarum analog + digital WITA."""
+    """Jam dinding pixel yang berjalan sendiri (SMIL), di kanan atas meja."""
     now = ctx["now"]
-    cx, cy = 228, 144
-    minute = math.radians((now.minute + now.second / 60) * 6)
-    hour = math.radians(((now.hour % 12) + now.minute / 60) * 30)
+    cx, cy = 600, 98
+    # sudut awal = waktu saat script jalan; setelah itu jarum berputar terus
+    start_hour = ((now.hour % 12) + now.minute / 60) * 30
+    start_minute = (now.minute + now.second / 60) * 6
+    start_second = now.second * 6
 
-    def hand(angle, length, width, color):
-        x2 = cx + length * math.sin(angle)
-        y2 = cy - length * math.cos(angle)
+    def hand(length, width, color, start, seconds):
         return (
-            f'<line x1="{cx}" y1="{cy}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{color}" '
-            f'stroke-width="{width}" stroke-linecap="square"/>'
+            f'<line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy - length}" stroke="{color}" '
+            f'stroke-width="{width}" stroke-linecap="square">'
+            f'<animateTransform attributeName="transform" type="rotate" '
+            f'from="{start:.1f} {cx} {cy}" to="{start + 360:.1f} {cx} {cy}" '
+            f'dur="{seconds}s" repeatCount="indefinite"/></line>'
         )
+
+    ticks = []
+    for k in range(12):
+        angle = math.radians(k * 30)
+        size = 4 if k % 3 == 0 else 2
+        tx = round(cx + 14 * math.sin(angle)) - size // 2
+        ty = round(cy - 14 * math.cos(angle)) - size // 2
+        ticks.append(rect(tx, ty, size, size, "#FFFFFF" if k % 3 == 0 else "#6E7681"))
 
     return "\n".join(
         [
-            cells_to_rects(disc_cells(4), cx, cy, 6, CYAN),
-            cells_to_rects(disc_cells(3), cx, cy, 6, "#0D1117"),
-            rect(cx - 2, cy - 22, 4, 4, PURPLE),
-            rect(cx - 2, cy + 18, 4, 4, PURPLE),
-            rect(cx + 18, cy - 2, 4, 4, PURPLE),
-            rect(cx - 22, cy - 2, 4, 4, PURPLE),
-            hand(hour, 11, 3, "#FFFFFF"),
-            hand(minute, 17, 2, CYAN),
-            rect(cx - 3, cy - 3, 6, 6, PURPLE),
-            f'<text x="{cx}" y="184" text-anchor="middle" font-family="monospace" '
-            f'font-size="9" fill="{CYAN}">{now:%H:%M} WITA</text>',
+            rect(cx - 2, 60, 4, 12, "#3A4166"),  # paku/gantungan
+            cells_to_rects(disc_cells(5), cx, cy, 5, PURPLE),
+            cells_to_rects(disc_cells(4), cx, cy, 5, CYAN),
+            cells_to_rects(disc_cells(3), cx, cy, 5, "#0D1117"),
+            *ticks,
+            hand(8, 3, "#FFFFFF", start_hour, 43200),
+            hand(12, 2, CYAN, start_minute, 3600),
+            hand(13, 1, "#FF4D6D", start_second, 60),
+            rect(cx - 2, cy - 2, 4, 4, PURPLE),
+            rect(cx - 30, 130, 60, 14, "#0A0E1A"),  # plakat lokasi
+            rect(cx - 30, 130, 60, 2, CYAN),
+            rect(cx - 30, 142, 60, 2, PURPLE),
+            f'<text x="{cx}" y="140" text-anchor="middle" font-family="monospace" '
+            f'font-size="8" font-weight="bold" fill="{CYAN}">BALIKPAPAN</text>',
         ]
     )
 
