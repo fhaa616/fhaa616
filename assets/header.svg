@@ -159,9 +159,9 @@
 <rect x="584" y="96" width="4" height="4" fill="#0F172A"/>
 <rect x="587" y="90" width="2" height="2" fill="#64748B"/>
 <rect x="592" y="85" width="2" height="2" fill="#64748B"/>
-<line x1="600" y1="98" x2="600" y2="90" stroke="#0F172A" stroke-width="3" stroke-linecap="square"><animateTransform attributeName="transform" type="rotate" from="178.5 600 98" to="538.5 600 98" dur="43200s" repeatCount="indefinite"/></line>
-<line x1="600" y1="98" x2="600" y2="86" stroke="#0284C7" stroke-width="2" stroke-linecap="square"><animateTransform attributeName="transform" type="rotate" from="345.0 600 98" to="705.0 600 98" dur="3600s" repeatCount="indefinite"/></line>
-<line x1="600" y1="98" x2="600" y2="85" stroke="#F472B6" stroke-width="1" stroke-linecap="square"><animateTransform attributeName="transform" type="rotate" from="180.0 600 98" to="540.0 600 98" dur="60s" repeatCount="indefinite"/></line>
+<line x1="600" y1="98" x2="600" y2="90" stroke="#0F172A" stroke-width="3" stroke-linecap="square"><animateTransform attributeName="transform" type="rotate" from="219.0 600 98" to="579.0 600 98" dur="43200s" repeatCount="indefinite"/></line>
+<line x1="600" y1="98" x2="600" y2="86" stroke="#0284C7" stroke-width="2" stroke-linecap="square"><animateTransform attributeName="transform" type="rotate" from="109.4 600 98" to="469.4 600 98" dur="3600s" repeatCount="indefinite"/></line>
+<line x1="600" y1="98" x2="600" y2="85" stroke="#F472B6" stroke-width="1" stroke-linecap="square"><animateTransform attributeName="transform" type="rotate" from="84.0 600 98" to="444.0 600 98" dur="60s" repeatCount="indefinite"/></line>
 <rect x="598" y="96" width="4" height="4" fill="#0284C7"/>
 <rect x="566" y="130" width="68" height="15" fill="#08101E"/>
 <rect x="566" y="130" width="68" height="2" fill="#38BDF8"/>
